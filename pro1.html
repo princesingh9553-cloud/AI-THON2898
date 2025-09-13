@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Finance Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .balance-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .balance-positive {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+        }
+
+        .balance-negative {
+            background: linear-gradient(45deg, #f44336, #da190b);
+            color: white;
+        }
+
+        .balance-low {
+            background: linear-gradient(45deg, #ff9800, #e68900);
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: scale(1.02);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .transaction-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.2s ease;
+        }
+
+        .transaction-item:hover {
+            background-color: #f8f9ff;
+        }
+
+        .transaction-info {
+            flex: 1;
+        }
+
+        .transaction-desc {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .transaction-category {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .transaction-amount {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .income {
+            color: #4CAF50;
+        }
+
+        .expense {
+            color: #f44336;
+        }
+
+        .budget-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f8f9ff;
+            border-radius: 8px;
+        }
+
+        .budget-progress {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .budget-fill {
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+
+        .budget-safe {
+            background: #4CAF50;
+        }
+
+        .budget-warning {
+            background: #ff9800;
+        }
+
+        .budget-danger {
+            background: #f44336;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f1aeb5;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Student Finance Manager</h1>
+            <p>Take control of your student finances with smart budgeting</p>
+        </div>
+
+        <div id="alerts"></div>
+
+        <div class="dashboard">
+            <!-- Balance Overview -->
+            <div class="card">
+                <h2>💳 Current Balance</h2>
+                <div id="balance-display" class="balance-display balance-positive">
+                    $0.00
+                </div>
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-income">$0</div>
+                        <div class="stat-label">Total Income</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-expenses">$0</div>
+                        <div class="stat-label">Total Expenses</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Add Transaction -->
+            <div class="card">
+                <h2>➕ Add Transaction</h2>
+                <form id="transaction-form">
+                    <div class="form-group">
+                        <label for="amount">Amount ($)</label>
+                        <input type="number" id="amount" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <input type="text" id="description" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select id="category" required>
+                            <option value="">Select Category</option>
+                            <option value="income">💰 Income</option>
+                            <option value="food">🍕 Food</option>
+                            <option value="textbooks">📚 Textbooks</option>
+                            <option value="transport">🚌 Transport</option>
+                            <option value="entertainment">🎬 Entertainment</option>
+                            <option value="housing">🏠 Housing</option>
+                            <option value="other">📝 Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="type">Type</label>
+                        <select id="type" required>
+                            <option value="">Select Type</option>
+                            <option value="income">Income</option>
+                            <option value="expense">Expense</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn">Add Transaction</button>
+                </form>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="card">
+                <h2>📊 Recent Transactions</h2>
+                <div id="transaction-list" class="transaction-list">
+                    <p style="text-align: center; color: #666; padding: 20px;">
+                        No transactions yet. Add your first transaction above!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Budget Tracker -->
+            <div class="card">
+                <h2>🎯 Budget Tracker</h2>
+                <form id="budget-form">
+                    <div class="form-group">
+                        <label for="budget-category">Category</label>
+                        <select id="budget-category" required>
+                            <option value="">Select Category</option>
+                            <option value="food">🍕 Food</option>
+                            <option value="textbooks">📚 Textbooks</option>
+                            <option value="transport">🚌 Transport</option>
+                            <option value="entertainment">🎬 Entertainment</option>
+                            <option value="housing">🏠 Housing</option>
+                            <option value="other">📝 Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="budget-amount">Budget Amount ($)</label>
+                        <input type="number" id="budget-amount" step="0.01" required>
+                    </div>
+                    <button type="submit" class="btn">Set Budget</button>
+                </form>
+
+                <div id="budget-list">
+                    <p style="text-align: center; color: #666; padding: 20px;">
+                        Set your first budget above to start tracking!
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application state
+        let transactions = [];
+        let budgets = {};
+
+        // DOM elements
+        const balanceDisplay = document.getElementById('balance-display');
+        const totalIncomeEl = document.getElementById('total-income');
+        const totalExpensesEl = document.getElementById('total-expenses');
+        const transactionForm = document.getElementById('transaction-form');
+        const budgetForm = document.getElementById('budget-form');
+        const transactionList = document.getElementById('transaction-list');
+        const budgetList = document.getElementById('budget-list');
+        const alertsContainer = document.getElementById('alerts');
+
+        // Initialize app
+        function init() {
+            loadData();
+            updateDisplay();
+            setupEventListeners();
+        }
+
+        // Load data from localStorage
+        function loadData() {
+            const savedTransactions = localStorage.getItem('student-transactions');
+            const savedBudgets = localStorage.getItem('student-budgets');
+
+            if (savedTransactions) {
+                transactions = JSON.parse(savedTransactions);
+            }
+
+            if (savedBudgets) {
+                budgets = JSON.parse(savedBudgets);
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('student-transactions', JSON.stringify(transactions));
+            localStorage.setItem('student-budgets', JSON.stringify(budgets));
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            transactionForm.addEventListener('submit', handleTransactionSubmit);
+            budgetForm.addEventListener('submit', handleBudgetSubmit);
+        }
+
+        // Handle transaction form submission
+        function handleTransactionSubmit(e) {
+            e.preventDefault();
+
+            const amount = parseFloat(document.getElementById('amount').value);
+            const description = document.getElementById('description').value;
+            const category = document.getElementById('category').value;
+            const type = document.getElementById('type').value;
+
+            const transaction = {
+                id: Date.now(),
+                amount: type === 'expense' ? -Math.abs(amount) : Math.abs(amount),
+                description,
+                category,
+                type,
+                date: new Date().toLocaleDateString()
+            };
+
+            transactions.unshift(transaction);
+            saveData();
+            updateDisplay();
+            transactionForm.reset();
+
+            showAlert(`Transaction added: ${description}`, 'success');
+        }
+
+        // Handle budget form submission
+        function handleBudgetSubmit(e) {
+            e.preventDefault();
+
+            const category = document.getElementById('budget-category').value;
+            const amount = parseFloat(document.getElementById('budget-amount').value);
+
+            budgets[category] = amount;
+            saveData();
+            updateDisplay();
+            budgetForm.reset();
+
+            showAlert(`Budget set for ${category}: $${amount}`, 'success');
+        }
+
+        // Update all displays
+        function updateDisplay() {
+            updateBalanceDisplay();
+            updateTransactionList();
+            updateBudgetList();
+            checkBudgetAlerts();
+        }
+
+        // Update balance display
+        function updateBalanceDisplay() {
+            const balance = transactions.reduce((sum, t) => sum + t.amount, 0);
+            const income = transactions
+                .filter(t => t.type === 'income')
+                .reduce((sum, t) => sum + t.amount, 0);
+            const expenses = Math.abs(transactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, t) => sum + t.amount, 0));
+
+            balanceDisplay.textContent = `$${balance.toFixed(2)}`;
+            totalIncomeEl.textContent = `$${income.toFixed(2)}`;
+            totalExpensesEl.textContent = `$${expenses.toFixed(2)}`;
+
+            // Update balance color based on amount
+            balanceDisplay.className = 'balance-display';
+            if (balance < 0) {
+                balanceDisplay.classList.add('balance-negative');
+            } else if (balance < 100) {
+                balanceDisplay.classList.add('balance-low');
+            } else {
+                balanceDisplay.classList.add('balance-positive');
+            }
+        }
+
+        // Update transaction list
+        function updateTransactionList() {
+            if (transactions.length === 0) {
+                transactionList.innerHTML = `
+                    <p style="text-align: center; color: #666; padding: 20px;">
+                        No transactions yet. Add your first transaction above!
+                    </p>
+                `;
+                return;
+            }
+
+            const recentTransactions = transactions.slice(0, 10);
+            transactionList.innerHTML = recentTransactions.map(transaction => `
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <div class="transaction-desc">${transaction.description}</div>
+                        <div class="transaction-category">${transaction.category} • ${transaction.date}</div>
+                    </div>
+                    <div class="transaction-amount ${transaction.type}">
+                        ${transaction.amount > 0 ? '+' : ''}$${Math.abs(transaction.amount).toFixed(2)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Update budget list
+        function updateBudgetList() {
+            if (Object.keys(budgets).length === 0) {
+                budgetList.innerHTML = `
+                    <p style="text-align: center; color: #666; padding: 20px;">
+                        Set your first budget above to start tracking!
+                    </p>
+                `;
+                return;
+            }
+
+            budgetList.innerHTML = Object.entries(budgets).map(([category, budgetAmount]) => {
+                const spent = Math.abs(transactions
+                    .filter(t => t.category === category && t.type === 'expense')
+                    .reduce((sum, t) => sum + t.amount, 0));
+
+                const percentage = Math.min((spent / budgetAmount) * 100, 100);
+                let statusClass = 'budget-safe';
+
+                if (percentage >= 100) {
+                    statusClass = 'budget-danger';
+                } else if (percentage >= 80) {
+                    statusClass = 'budget-warning';
+                }
+
+                return `
+                    <div class="budget-item">
+                        <div>
+                            <strong>${category.toUpperCase()}</strong><br>
+                            <small>$${spent.toFixed(2)} of $${budgetAmount.toFixed(2)} spent</small>
+                            <div class="budget-progress">
+                                <div class="budget-fill ${statusClass}" style="width: ${percentage}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Check for budget alerts
+        function checkBudgetAlerts() {
+            const alerts = [];
+
+            Object.entries(budgets).forEach(([category, budgetAmount]) => {
+                const spent = Math.abs(transactions
+                    .filter(t => t.category === category && t.type === 'expense')
+                    .reduce((sum, t) => sum + t.amount, 0));
+
+                const percentage = (spent / budgetAmount) * 100;
+
+                if (percentage >= 100) {
+                    alerts.push({
+                        type: 'danger',
+                        message: `🚨 Budget exceeded for ${category}! You've spent $${spent.toFixed(2)} of $${budgetAmount.toFixed(2)}`
+                    });
+                } else if (percentage >= 80) {
+                    alerts.push({
+                        type: 'warning',
+                        message: `⚠️ You're close to your ${category} budget limit: $${spent.toFixed(2)} of $${budgetAmount.toFixed(2)} used`
+                    });
+                }
+            });
+
+            // Check low balance
+            const balance = transactions.reduce((sum, t) => sum + t.amount, 0);
+            if (balance < 50 && balance > 0) {
+                alerts.push({
+                    type: 'warning',
+                    message: `💰 Low balance alert: Only $${balance.toFixed(2)} remaining`
+                });
+            }
+
+            displayAlerts(alerts);
+        }
+
+        // Display alerts
+        function displayAlerts(alerts) {
+            if (alerts.length === 0) {
+                alertsContainer.innerHTML = '';
+                return;
+            }
+
+            alertsContainer.innerHTML = alerts.map(alert => `
+                <div class="alert alert-${alert.type}">
+                    ${alert.message}
+                </div>
+            `).join('');
+        }
+
+        // Show temporary alert
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type === 'success' ? 'warning' : type}`;
+            alertDiv.textContent = message;
+            alertsContainer.appendChild(alertDiv);
+
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+
+        // Initialize the app when the page loads
+        init();
+    </script>
+</body>
+
+</html>
